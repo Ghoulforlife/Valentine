@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Will You Be My Valentine</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Little+Bee&display=swap" rel="stylesheet">
+<style>
+html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    font-family: 'Little Bee', cursive;
+    overflow: hidden;
+    background: url('https://images.unsplash.com/photo-1589910286671-62b1875e64b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5NjE3fDB8MXxzZWFyY2h8M3x8dmFsaW50aW5lfGVufDB8fHx8MTY5NjM4OTkyOQ&ixlib=rb-4.0.3&q=80&w=1080') no-repeat center center fixed;
+    background-size: cover;
+}
+
+.overlay {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.content {
+    background: rgba(255,255,255,0.85);
+    padding: 40px 50px;
+    border-radius: 30px;
+    text-align: center;
+    max-width: 90%;
+    position: relative;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+    z-index: 2;
+}
+
+h1 {
+    font-size: clamp(2rem,6vw,4rem);
+    color: #b1124d;
+    margin-bottom: 40px;
+}
+
+.button-container {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    position: relative;
+}
+
+button {
+    padding: 14px 34px;
+    font-size: clamp(1rem,4vw,1.4rem);
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: 'Little Bee', cursive;
+    transition: all 0.2s ease;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    position: relative;
+    z-index: 3;
+}
+
+#yes {
+    background-color: #ff4d6d;
+    color: white;
+}
+#yes:hover { background-color: #ff6a85; transform: scale(1.1); }
+
+#no {
+    background-color: #ffcccc;
+    color: #b1124d;
+    position: absolute;
+}
+#no:hover { background-color: #ffb6c1; }
+
+/* Envelope screen */
+#envelopeScreen {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: rgba(255,255,255,0.9);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 5;
+}
+
+#envelopeScreen input {
+    padding: 12px 16px;
+    font-size: 1.2rem;
+    border-radius: 12px;
+    border: 2px solid #b1124d;
+    margin-bottom: 20px;
+}
+
+#envelopeScreen button {
+    background-color: #ff4d6d;
+    color: white;
+    border-radius: 20px;
+    padding: 12px 24px;
+    font-size: 1.2rem;
+    cursor: pointer;
+}
+#envelopeScreen button:hover {
+    background-color: #ff6a85;
+}
+
+.confetti { position: absolute; pointer-events: none; user-select: none; z-index: 1; }
+</style>
+</head>
+<body>
+
+<!-- Envelope intro screen -->
+<div id="envelopeScreen">
+    <h1>💌 Enter Your Name 💌</h1>
+    <input type="text" id="nameInput" placeholder="Your Name">
+    <button id="openBtn">Open</button>
+</div>
+
+<!-- Main Valentine overlay -->
+<div class="overlay" id="valentineScreen" style="display:none;">
+    <div class="content">
+        <h1>Will you be my Valentine?</h1>
+        <div class="button-container" id="button-container">
+            <button id="yes">Yes</button>
+            <button id="no">No</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const envelopeScreen = document.getElementById('envelopeScreen');
+const valentineScreen = document.getElementById('valentineScreen');
+const openBtn = document.getElementById('openBtn');
+const nameInput = document.getElementById('nameInput');
+
+let userName = "";
+const noButton = document.getElementById("no");
+const yesButton = document.getElementById("yes");
+const container = document.getElementById("button-container");
+
+// Open envelope and start Valentine screen
+openBtn.addEventListener('click', () => {
+    if(nameInput.value.trim() !== ""){
+        userName = nameInput.value.trim();
+        envelopeScreen.style.display = 'none';
+        valentineScreen.style.display = 'flex';
+        placeNoInitial();
+        createConfetti();
+    } else {
+        alert("Please enter your name! 💌");
+    }
+});
+
+// Place No initially beside Yes
+function placeNoInitial() {
+    const yesRect = yesButton.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+    noButton.style.left = (yesRect.right - containerRect.left + 20) + 'px';
+    noButton.style.top = (yesRect.top - containerRect.top) + 'px';
+    noButton.style.position = 'absolute';
+}
+
+// Teleport No randomly within viewport
+function teleportNo() {
+    const btnWidth = noButton.offsetWidth;
+    const btnHeight = noButton.offsetHeight;
+    const padding = 10;
+    const maxX = window.innerWidth - btnWidth - padding;
+    const maxY = window.innerHeight - btnHeight - padding;
+
+    const newX = Math.random() * maxX + padding;
+    const newY = Math.random() * maxY + padding;
+
+    noButton.style.left = newX + 'px';
+    noButton.style.top = newY + 'px';
+}
+
+// Make No button follow hover/touch
+noButton.addEventListener('mouseenter', teleportNo);
+noButton.addEventListener('touchstart', teleportNo);
+
+// Yes button goes to secret.html with name
+yesButton.addEventListener('click', () => {
+    window.location.href = `secret.html?name=${encodeURIComponent(userName)}`;
+});
+
+// Floating hearts/flowers/letters
+function createConfetti(){
+    const totalConfetti = 80;
+    const symbols = ["❤️","🌸","💌"];
+    for(let i=0;i<totalConfetti;i++){
+        const confetti = document.createElement("div");
+        confetti.classList.add("confetti");
+        confetti.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+        confetti.style.fontSize = (10 + Math.random()*24)+"px";
+        confetti.style.top = Math.random()*100+"%";
+        confetti.style.left = Math.random()*100+"%";
+        confetti.style.transform = `rotate(${Math.random()*360}deg)`;
+        confetti.style.opacity = 0.7 + Math.random()*0.3;
+        document.body.appendChild(confetti);
+
+        let top = parseFloat(confetti.style.top);
+        const speed = 0.1 + Math.random()*0.2;
+        setInterval(() => {
+            top += speed;
+            if(top > 100) top = -5;
+            confetti.style.top = top + "%";
+        }, 20);
+    }
+}
+</script>
+
+</body>
+</html>
